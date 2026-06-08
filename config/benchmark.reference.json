@@ -1,0 +1,499 @@
+{
+  "schema_version": "1.0.0",
+  "timezone": "Europe/Paris",
+  "civil_day": {
+    "starts_at": "00:00",
+    "ends_at": "23:59",
+    "observation_collection_rule": "Collecter les observations officielles à J+1 pour couvrir une journée civile complète."
+  },
+  "forecast_horizons_days": [15, 10, 7, 5, 3, 1],
+  "api_horizon_order_days": [1, 3, 5, 7, 10, 15],
+  "score_scale": {
+    "min": 0,
+    "max": 100,
+    "higher_is_better": true,
+    "not_computable_value": null
+  },
+  "global_score_weights": {
+    "temperature": 0.35,
+    "rain": 0.35,
+    "wind": 0.15,
+    "conditions": 0.15
+  },
+  "criteria": {
+    "temperature": {
+      "label": "Température",
+      "fields": ["temp_min_c", "temp_max_c", "temp_mean_c", "feels_like_c"],
+      "required_for_core_score": ["temp_min_c", "temp_max_c"],
+      "unit": "°C",
+      "missing_data_policy": "Exclure le champ absent du score température et afficher la couverture."
+    },
+    "rain": {
+      "label": "Pluie",
+      "fields": ["precipitation_expected", "precipitation_mm", "precipitation_probability_pct"],
+      "unit": "mm / %",
+      "rain_bands_mm": {
+        "dry": [0, 0.2],
+        "light": [0.2, 2],
+        "moderate": [2, 10],
+        "heavy": [10, null]
+      },
+      "missing_data_policy": "Comparer séparément occurrence, quantité et probabilité quand les données existent."
+    },
+    "wind": {
+      "label": "Vent",
+      "fields": ["wind_speed_kmh", "wind_gust_kmh", "wind_direction_deg"],
+      "unit": "km/h / degrés",
+      "missing_data_policy": "Direction optionnelle ; vitesse et rafales restent comparables si disponibles."
+    },
+    "conditions": {
+      "label": "Conditions générales",
+      "fields": ["condition_code"],
+      "unit": "catégorie normalisée",
+      "missing_data_policy": "Comparer uniquement après harmonisation des pictogrammes vers la taxonomie commune."
+    },
+    "humidity": {
+      "label": "Humidité",
+      "fields": ["humidity_pct"],
+      "unit": "%",
+      "optional": true
+    },
+    "pressure": {
+      "label": "Pression atmosphérique",
+      "fields": ["pressure_hpa"],
+      "unit": "hPa",
+      "optional": true
+    },
+    "visibility": {
+      "label": "Visibilité",
+      "fields": ["visibility_km"],
+      "unit": "km",
+      "optional": true
+    },
+    "uv": {
+      "label": "Indice UV",
+      "fields": ["uv_index"],
+      "unit": "index",
+      "optional": true
+    },
+    "cloud_cover": {
+      "label": "Couverture nuageuse",
+      "fields": ["cloud_cover_pct"],
+      "unit": "%",
+      "optional": true
+    }
+  },
+  "condition_taxonomy": {
+    "sunny": {"label": "Ensoleillé", "severity": 0},
+    "partly_cloudy": {"label": "Peu nuageux", "severity": 1},
+    "cloudy": {"label": "Nuageux ou couvert", "severity": 2},
+    "fog": {"label": "Brouillard", "severity": 3},
+    "rain": {"label": "Pluie", "severity": 5},
+    "storm": {"label": "Orage", "severity": 7},
+    "snow": {"label": "Neige", "severity": 6},
+    "mixed": {"label": "Mixte / variable", "severity": 4},
+    "unknown": {"label": "Inconnu", "severity": null}
+  },
+  "cities": [
+    {
+      "id": "paris",
+      "name": "Paris",
+      "region": "Île-de-France",
+      "country": "France",
+      "latitude": 48.8566,
+      "longitude": 2.3522,
+      "altitude_m": 35,
+      "climate_tags": ["grande_ville", "nord", "continental_modéré"],
+      "reference_station_code": "07156"
+    },
+    {
+      "id": "lille",
+      "name": "Lille",
+      "region": "Hauts-de-France",
+      "country": "France",
+      "latitude": 50.6292,
+      "longitude": 3.0573,
+      "altitude_m": 21,
+      "climate_tags": ["nord", "grande_ville", "océanique_dégradé"],
+      "reference_station_code": "07015"
+    },
+    {
+      "id": "brest",
+      "name": "Brest",
+      "region": "Bretagne",
+      "country": "France",
+      "latitude": 48.3904,
+      "longitude": -4.4861,
+      "altitude_m": 34,
+      "climate_tags": ["côte", "ouest", "océanique"],
+      "reference_station_code": "07110"
+    },
+    {
+      "id": "nantes",
+      "name": "Nantes",
+      "region": "Pays de la Loire",
+      "country": "France",
+      "latitude": 47.2184,
+      "longitude": -1.5536,
+      "altitude_m": 20,
+      "climate_tags": ["ouest", "grande_ville", "océanique"],
+      "reference_station_code": "07222"
+    },
+    {
+      "id": "bordeaux",
+      "name": "Bordeaux",
+      "region": "Nouvelle-Aquitaine",
+      "country": "France",
+      "latitude": 44.8378,
+      "longitude": -0.5792,
+      "altitude_m": 6,
+      "climate_tags": ["sud_ouest", "grande_ville", "océanique"],
+      "reference_station_code": "07510"
+    },
+    {
+      "id": "toulouse",
+      "name": "Toulouse",
+      "region": "Occitanie",
+      "country": "France",
+      "latitude": 43.6047,
+      "longitude": 1.4442,
+      "altitude_m": 146,
+      "climate_tags": ["sud_ouest", "grande_ville", "transition"],
+      "reference_station_code": "07630"
+    },
+    {
+      "id": "marseille",
+      "name": "Marseille",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "France",
+      "latitude": 43.2965,
+      "longitude": 5.3698,
+      "altitude_m": 28,
+      "climate_tags": ["côte", "sud", "méditerranéen"],
+      "reference_station_code": "07650"
+    },
+    {
+      "id": "nice",
+      "name": "Nice",
+      "region": "Provence-Alpes-Côte d'Azur",
+      "country": "France",
+      "latitude": 43.7102,
+      "longitude": 7.262,
+      "altitude_m": 10,
+      "climate_tags": ["côte", "sud", "méditerranéen"],
+      "reference_station_code": "07690"
+    },
+    {
+      "id": "lyon",
+      "name": "Lyon",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "France",
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "altitude_m": 173,
+      "climate_tags": ["est", "grande_ville", "semi_continental"],
+      "reference_station_code": "07481"
+    },
+    {
+      "id": "strasbourg",
+      "name": "Strasbourg",
+      "region": "Grand Est",
+      "country": "France",
+      "latitude": 48.5734,
+      "longitude": 7.7521,
+      "altitude_m": 142,
+      "climate_tags": ["est", "grande_ville", "continental"],
+      "reference_station_code": "07190"
+    },
+    {
+      "id": "grenoble",
+      "name": "Grenoble",
+      "region": "Auvergne-Rhône-Alpes",
+      "country": "France",
+      "latitude": 45.1885,
+      "longitude": 5.7245,
+      "altitude_m": 212,
+      "climate_tags": ["montagne", "vallée", "alpin"],
+      "reference_station_code": "07486"
+    },
+    {
+      "id": "ajaccio",
+      "name": "Ajaccio",
+      "region": "Corse",
+      "country": "France",
+      "latitude": 41.9192,
+      "longitude": 8.7386,
+      "altitude_m": 38,
+      "climate_tags": ["île", "côte", "méditerranéen"],
+      "reference_station_code": "07761"
+    }
+  ],
+  "stations": [
+    {
+      "code": "07156",
+      "name": "Paris-Montsouris",
+      "network": "Météo-France",
+      "latitude": 48.8219,
+      "longitude": 2.3378,
+      "altitude_m": 75,
+      "distance_to_city_km": 4.3,
+      "altitude_delta_m": 40,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": []
+    },
+    {
+      "code": "07015",
+      "name": "Lille-Lesquin",
+      "network": "Météo-France",
+      "latitude": 50.57,
+      "longitude": 3.0975,
+      "altitude_m": 47,
+      "distance_to_city_km": 8.0,
+      "altitude_delta_m": 26,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": []
+    },
+    {
+      "code": "07110",
+      "name": "Brest-Guipavas",
+      "network": "Météo-France",
+      "latitude": 48.4442,
+      "longitude": -4.412,
+      "altitude_m": 94,
+      "distance_to_city_km": 8.5,
+      "altitude_delta_m": 60,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": ["Station aéroportuaire plus exposée au vent que le centre-ville."]
+    },
+    {
+      "code": "07222",
+      "name": "Nantes-Bouguenais",
+      "network": "Météo-France",
+      "latitude": 47.15,
+      "longitude": -1.6088,
+      "altitude_m": 26,
+      "distance_to_city_km": 8.9,
+      "altitude_delta_m": 6,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": []
+    },
+    {
+      "code": "07510",
+      "name": "Bordeaux-Mérignac",
+      "network": "Météo-France",
+      "latitude": 44.8306,
+      "longitude": -0.6914,
+      "altitude_m": 47,
+      "distance_to_city_km": 10.0,
+      "altitude_delta_m": 41,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": []
+    },
+    {
+      "code": "07630",
+      "name": "Toulouse-Blagnac",
+      "network": "Météo-France",
+      "latitude": 43.6291,
+      "longitude": 1.3638,
+      "altitude_m": 151,
+      "distance_to_city_km": 6.7,
+      "altitude_delta_m": 5,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": []
+    },
+    {
+      "code": "07650",
+      "name": "Marseille-Marignane",
+      "network": "Météo-France",
+      "latitude": 43.4377,
+      "longitude": 5.216,
+      "altitude_m": 9,
+      "distance_to_city_km": 20.6,
+      "altitude_delta_m": 19,
+      "reliability_level": "medium",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": ["Station éloignée du centre-ville ; prudence sur vent et pluie locale."]
+    },
+    {
+      "code": "07690",
+      "name": "Nice-Côte d'Azur",
+      "network": "Météo-France",
+      "latitude": 43.6484,
+      "longitude": 7.2099,
+      "altitude_m": 4,
+      "distance_to_city_km": 6.2,
+      "altitude_delta_m": 6,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": ["Station littorale aéroportuaire : orages et averses locales peuvent différer des collines proches."]
+    },
+    {
+      "code": "07481",
+      "name": "Lyon-Bron",
+      "network": "Météo-France",
+      "latitude": 45.7264,
+      "longitude": 4.9443,
+      "altitude_m": 198,
+      "distance_to_city_km": 8.4,
+      "altitude_delta_m": 25,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": []
+    },
+    {
+      "code": "07190",
+      "name": "Strasbourg-Entzheim",
+      "network": "Météo-France",
+      "latitude": 48.5495,
+      "longitude": 7.6404,
+      "altitude_m": 150,
+      "distance_to_city_km": 9.7,
+      "altitude_delta_m": 8,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": []
+    },
+    {
+      "code": "07486",
+      "name": "Grenoble-Saint-Geoirs",
+      "network": "Météo-France",
+      "latitude": 45.3631,
+      "longitude": 5.3294,
+      "altitude_m": 384,
+      "distance_to_city_km": 36.0,
+      "altitude_delta_m": 172,
+      "reliability_level": "medium",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": ["Station éloignée et altitude différente : scores montagne à interpréter avec prudence."]
+    },
+    {
+      "code": "07761",
+      "name": "Ajaccio-Campo dell'Oro",
+      "network": "Météo-France",
+      "latitude": 41.9181,
+      "longitude": 8.7928,
+      "altitude_m": 5,
+      "distance_to_city_km": 4.8,
+      "altitude_delta_m": 33,
+      "reliability_level": "high",
+      "measures": ["temperature", "rain", "wind", "conditions", "humidity", "pressure"],
+      "warnings": ["Station littorale : microclimats de relief corses à rappeler dans les limites."]
+    }
+  ],
+  "weather_sources": [
+    {
+      "id": "meteofrance",
+      "display_name": "Météo-France",
+      "source_type": "official",
+      "access_mode": "api-or-open-data",
+      "collector_type": "api_or_open_data",
+      "status": "requires_authorized_access",
+      "forecast_horizon_days": 15,
+      "supported_metrics": ["temperature", "rain", "wind", "conditions"],
+      "legal_review_required": true,
+      "website_url": "https://meteofrance.com",
+      "notes": "Source officielle française ; utiliser uniquement des accès API/open data autorisés."
+    },
+    {
+      "id": "lachainemeteo",
+      "display_name": "La Chaîne Météo",
+      "source_type": "commercial",
+      "access_mode": "connector-required",
+      "collector_type": "adapter_placeholder",
+      "status": "legal_review_required",
+      "forecast_horizon_days": 15,
+      "supported_metrics": ["temperature", "rain", "wind", "conditions"],
+      "legal_review_required": true,
+      "website_url": "https://www.lachainemeteo.com",
+      "notes": "Source populaire en France ; collecte réelle à activer seulement après validation juridique/technique."
+    },
+    {
+      "id": "weathernews",
+      "display_name": "Weathernews",
+      "source_type": "commercial",
+      "access_mode": "connector-required",
+      "collector_type": "adapter_placeholder",
+      "status": "legal_review_required",
+      "forecast_horizon_days": 15,
+      "supported_metrics": ["temperature", "rain", "wind", "conditions"],
+      "legal_review_required": true,
+      "website_url": "https://weathernews.com",
+      "notes": "Source présente dans le seed SQL V1 ; collecteur démo tant qu'un accès autorisé n'est pas configuré."
+    },
+    {
+      "id": "accuweather",
+      "display_name": "AccuWeather",
+      "source_type": "commercial",
+      "access_mode": "api-key",
+      "collector_type": "api",
+      "status": "requires_credentials",
+      "forecast_horizon_days": 15,
+      "supported_metrics": ["temperature", "rain", "wind", "conditions"],
+      "legal_review_required": true,
+      "website_url": "https://www.accuweather.com",
+      "notes": "API commerciale ; vérifier granularité quotidienne et conditions d'usage."
+    },
+    {
+      "id": "openmeteo",
+      "display_name": "Open-Meteo",
+      "source_type": "aggregator",
+      "access_mode": "open-api",
+      "collector_type": "api",
+      "status": "enabled_for_demo",
+      "forecast_horizon_days": 16,
+      "supported_metrics": ["temperature", "rain", "wind", "conditions"],
+      "legal_review_required": false,
+      "website_url": "https://open-meteo.com",
+      "notes": "API ouverte utile pour valider collecte, stockage, scoring et front sans clé."
+    }
+  ],
+  "data_statuses": [
+    "available",
+    "missing_forecast",
+    "missing_observation",
+    "not_measured",
+    "not_supported",
+    "partial",
+    "invalid"
+  ],
+  "confidence_rules": {
+    "high": "coverage_rate >= 0.85 et sample_count >= 30",
+    "medium": "coverage_rate >= 0.60 et sample_count >= 10",
+    "low": "Sinon"
+  },
+  "daily_jobs": [
+    {
+      "name": "collect_observations",
+      "recommended_time_local": "02:00",
+      "command": "python -m app.jobs.collect_observations --date yesterday"
+    },
+    {
+      "name": "compute_scores",
+      "recommended_time_local": "02:30",
+      "command": "python -m app.jobs.compute_scores --date yesterday"
+    },
+    {
+      "name": "collect_forecasts",
+      "recommended_time_local": "05:00",
+      "command": "python -m app.jobs.collect_forecasts --target-date auto"
+    },
+    {
+      "name": "daily_pipeline",
+      "recommended_time_local": "manual_or_scheduler",
+      "command": "python -m app.jobs.daily_pipeline"
+    }
+  ],
+  "transparency_requirements": [
+    "Afficher la station officielle de référence pour chaque ville.",
+    "Afficher distance, altitude, réseau officiel et niveau de fiabilité.",
+    "Afficher les données disponibles et manquantes par station et source.",
+    "Afficher le nombre de comparaisons, coverageRate et confidence pour chaque score.",
+    "Afficher les limites : pluie locale, pictogrammes subjectifs, station imparfaite, horizons longs."
+  ]
+}
